@@ -1,0 +1,147 @@
+<!doctype html>
+<html>
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Enjoy oppa</title>
+    <style>
+      body {
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+        font-family: Arial, sans-serif;
+        text-align: center;
+        position: relative;
+        background: rgb(212, 25, 166);
+      }
+
+      h1 {
+        font-size: 60px;
+        margin-top: 100px;
+      }
+
+      button {
+        padding: 15px 30px;
+        font-size: 20px;
+        position: absolute;
+        cursor: pointer;
+      }
+
+      #yesBtn {
+        left: 40%;
+        top: 60%;
+      }
+
+      #noBtn {
+        left: 55%;
+        top: 60%;
+      }
+
+      .confetti {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        opacity: 0.9;
+        animation: fall 2s linear forwards;
+      }
+
+      @keyframes fall {
+        to {
+          transform: translateY(600px) rotate(720deg);
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <audio id="bgMusic" loop>
+      <source
+        src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+        type="audio/mpeg"
+      />
+    </audio>
+    <h1>Are you a gay?</h1>
+
+    <button id="yesBtn">YES</button>
+    <button id="noBtn">NO</button>
+
+    <script>
+      const noBtn = document.getElementById("noBtn");
+      const yesBtn = document.getElementById("yesBtn");
+
+      let posX = window.innerWidth * 0.55;
+      let posY = window.innerHeight * 0.6;
+
+      function moveButton(mouseX, mouseY) {
+        const rect = noBtn.getBoundingClientRect();
+        const btnX = rect.left + rect.width / 2;
+        const btnY = rect.top + rect.height / 2;
+
+        const dx = btnX - mouseX;
+        const dy = btnY - mouseY;
+
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        const safeDistance = 120;
+
+        if (distance < safeDistance) {
+          const force = 10;
+
+          posX += (dx / distance) * force;
+          posY += (dy / distance) * force;
+
+          posX = Math.max(
+            0,
+            Math.min(window.innerWidth - noBtn.offsetWidth, posX),
+          );
+          posY = Math.max(
+            0,
+            Math.min(window.innerHeight - noBtn.offsetHeight, posY),
+          );
+
+          noBtn.style.left = posX + "px";
+          noBtn.style.top = posY + "px";
+        }
+      }
+
+      // Desktop
+      document.addEventListener("mousemove", function (e) {
+        moveButton(e.clientX, e.clientY);
+      });
+
+      // Mobile
+      document.addEventListener("touchmove", function (e) {
+        const touch = e.touches[0];
+        moveButton(touch.clientX, touch.clientY);
+      });
+
+      // Confetti
+      yesBtn.addEventListener("click", function () {
+        for (let i = 0; i < 100; i++) {
+          const confetti = document.createElement("div");
+          confetti.classList.add("confetti");
+
+          confetti.style.left = Math.random() * window.innerWidth + "px";
+          confetti.style.top = "-10px";
+          confetti.style.backgroundColor =
+            "hsl(" + Math.random() * 360 + ", 100%, 50%)";
+
+          document.body.appendChild(confetti);
+
+          setTimeout(() => confetti.remove(), 2000);
+        }
+      });
+      const bgMusic = document.getElementById("bgMusic");
+
+      // Start music after first interaction (mobile safe)
+      function startMusic() {
+        bgMusic.play();
+        document.removeEventListener("click", startMusic);
+        document.removeEventListener("touchstart", startMusic);
+      }
+
+      // Works for desktop + mobile
+      document.addEventListener("click", startMusic);
+      document.addEventListener("touchstart", startMusic);
+      bgMusic.volume = 0.3; // 30% volume
+    </script>
+  </body>
+</html>
